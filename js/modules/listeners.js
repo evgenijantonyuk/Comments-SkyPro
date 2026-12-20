@@ -1,106 +1,113 @@
-import { comments } from './comments.js'
-import { renderComments } from './render.js'
-import { escapeHtml, unescapeHtml } from './sanitize.js'
-import { getFormattedDate } from './date.js'
+import { comments, fetchComments, postComment } from "./comments.js"
+import { renderComments } from "./render.js"
+import { escapeHtml } from "./sanitize.js"
 
-const nameInputElement = document.querySelector('.add-form-name')
-const textInputElement = document.querySelector('.add-form-text')
-const addButtonElement = document.querySelector('.add-form-button')
+const nameInputElement = document.querySelector(".add-form-name")
+const textInputElement = document.querySelector(".add-form-text")
+const addButtonElement = document.querySelector(".add-form-button")
 
 export const initLikeButtonsListeners = () => {
-    const likeButtons = document.querySelectorAll('.like-button')
+  const likeButtons = document.querySelectorAll(".like-button")
 
-    for (const likeButton of likeButtons) {
-        likeButton.addEventListener('click', (event) => {
-            event.stopPropagation()
-            const index = likeButton.dataset.index
-            const comment = comments[index]
+  for (const likeButton of likeButtons) {
+    likeButton.addEventListener("click", (event) => {
+      event.stopPropagation()
+      const index = likeButton.dataset.index
+      const comment = comments[index]
 
-            if (comment.isLiked) {
-                comment.likes -= 1
-                comment.isLiked = false
-            } else {
-                comment.likes += 1
-                comment.isLiked = true
-            }
+      if (comment.isLiked) {
+        comment.likes -= 1
+        comment.isLiked = false
+      } else {
+        comment.likes += 1
+        comment.isLiked = true
+      }
 
-            renderComments()
-        })
-    }
+      renderComments()
+    })
+  }
 }
 
 export const initDeleteButtonsListeners = () => {
-    const deleteButtons = document.querySelectorAll('.delete-btn')
+  const deleteButtons = document.querySelectorAll(".delete-btn")
 
-    for (const deleteButton of deleteButtons) {
-        deleteButton.addEventListener('click', (event) => {
-            event.stopPropagation()
-            const index = deleteButton.dataset.index
-            comments.splice(index, 1)
+  for (const deleteButton of deleteButtons) {
+    deleteButton.addEventListener("click", (event) => {
+      event.stopPropagation()
+      const index = deleteButton.dataset.index
+      comments.splice(index, 1)
 
-            renderComments()
-        })
-    }
+      renderComments()
+    })
+  }
 }
 
 export const initReplyListeners = () => {
-    const commentElements = document.querySelectorAll('.comments .comment')
+  const commentElements = document.querySelectorAll(".comments .comment")
 
-    for (const commentElement of commentElements) {
-        commentElement.addEventListener('click', () => {
-            const index = commentElement.dataset.index
-            const comment = comments[index]
+  for (const commentElement of commentElements) {
+    commentElement.addEventListener("click", () => {
+      const index = commentElement.dataset.index
+      const comment = comments[index]
 
-            const cleanText = unescapeHtml(comment.text)
-            const cleanName = unescapeHtml(comment.name)
+      const cleanText = unescapeHtml(comment.text)
+      const cleanName = unescapeHtml(comment.name)
 
-            textInputElement.value = `"${cleanText}\n${cleanName}", `
-            textInputElement.focus()
-        })
-    }
+      textInputElement.value = `"${cleanText}\n${cleanName}", `
+      textInputElement.focus();
+    })
+  }
 }
 
 export const initAddCommentListener = () => {
-    nameInputElement.addEventListener('input', () => {
-        nameInputElement.classList.remove('error')
-    })
+  nameInputElement.addEventListener("input", () => {
+    nameInputElement.classList.remove("error")
+  })
 
-    textInputElement.addEventListener('input', () => {
-        textInputElement.classList.remove('error')
-    })
+  textInputElement.addEventListener("input", () => {
+    textInputElement.classList.remove("error")
+  })
 
-    addButtonElement.addEventListener('click', () => {
-        let hasError = false
+  addButtonElement.addEventListener("click", async () => {
+    let hasError = false
 
-        if (nameInputElement.value.trim() === '') {
-            nameInputElement.classList.add('error')
-            hasError = true
-        } else {
-            nameInputElement.classList.remove('error')
-        }
+    if (nameInputElement.value.trim() === "") {
+      nameInputElement.classList.add("error")
+      hasError = true
+    } else {
+      nameInputElement.classList.remove("error")
+    }
 
-        if (textInputElement.value.trim() === '') {
-            textInputElement.classList.add('error')
-            hasError = true
-        } else {
-            textInputElement.classList.remove('error')
-        }
+    if (textInputElement.value.trim() === "") {
+      textInputElement.classList.add("error")
+      hasError = true
+    } else {
+      textInputElement.classList.remove("error")
+    }
 
-        if (hasError) {
-            return
-        }
+    if (hasError) {
+      return
+    }
 
-        comments.push({
-            name: escapeHtml(nameInputElement.value),
-            date: getFormattedDate(),
-            text: escapeHtml(textInputElement.value),
-            likes: 0,
-            isLiked: false,
-        })
+    addButtonElement.disabled = true
+    addButtonElement.textContent = "Добавление..."
 
-        nameInputElement.value = ''
-        textInputElement.value = ''
+    try {
+      await postComment({
+        name: escapeHtml(nameInputElement.value.trim()),
+        text: escapeHtml(textInputElement.value.trim()),
+      })
 
-        renderComments()
-    })
+      await fetchComments()
+      renderComments()
+
+      nameInputElement.value = ""
+      textInputElement.value = ""
+    } catch (error) {
+      alert(error.message)
+    } finally {
+      addButtonElement.disabled = false
+      addButtonElement.textContent = "Написать"
+    }
+  })
 }
