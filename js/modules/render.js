@@ -1,42 +1,39 @@
-import { comments } from './comments.js'
+
+import { comments } from "./comments.js"
 import {
-    initLikeButtonsListeners,
-    initDeleteButtonsListeners,
-    initReplyListeners,
-} from './listeners.js'
+  initLikeButtonsListeners,
+  initDeleteButtonsListeners,
+  initReplyListeners,
+} from "./listeners.js"
 
-const commentsListElement = document.querySelector('.comments')
+export function renderComments() {
+  const commentsList = document.querySelector(".comments");
+  if (!commentsList) return;
 
-export const renderComments = () => {
-    const commentsHtml = comments
-        .map((comment, index) => {
-            const activeLikeClass = comment.isLiked ? '-active-like' : ''
-            return `
-                <li class="comment" data-index="${index}">
-                    <div class="comment-header">
-                        <div>${comment.name}</div>
-                        <div>${comment.date}</div>
-                    </div>
-                    <div class="comment-body">
-                        <p class="comment-text">${comment.text}</p>
-                    </div>
-                    <div class="comment-footer">
-                        <div class="delet">
-                            <button data-index="${index}" class="delete-btn">Удалить</button>
-                        </div>
-                        <div class="likes">
-                            <span class="likes-counter">${comment.likes}</span>
-                            <button data-index="${index}" class="like-button ${activeLikeClass}"></button>
-                        </div>
-                    </div>
-                </li>
-            `
-        })
-        .join('')
+  commentsList.innerHTML = comments
+    .map((comment, index) => {
+      return `
+        <li class="comment" data-index="${index}">
+          <div class="comment-header">
+            <div>${comment.name}</div>
+            <div>${comment.date}</div>
+          </div>
+          <div class="comment-body">
+            <div class="comment-text">${comment.text}</div>
+          </div>
+          <div class="comment-footer">
+            <button class="delete-btn" data-index="${index}">Удалить</button>
+            <div class="likes">  
+              <span class="likes-counter">${comment.likes}</span>
+              <button class="like-button ${comment.isLiked ? "-active-like" : ""}" data-index="${index}"></button>
+            </div>
+          </div>
+        </li>
+      `
+    })
+    .join("")
 
-    commentsListElement.innerHTML = commentsHtml
-
-    initLikeButtonsListeners()
-    initDeleteButtonsListeners()
-    initReplyListeners()
+  initLikeButtonsListeners()
+  initDeleteButtonsListeners()
+  initReplyListeners()
 }
