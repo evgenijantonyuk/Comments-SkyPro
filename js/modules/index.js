@@ -8,12 +8,3 @@ initAddCommentListener()
 fetchComments().then(() => {
   renderComments()
 })
-
-// =============================================================
-const firstFunction = () => {
-      setTimeout(() => {
-            console.log('set timeout end')
-      }, 5000)
-}
-firstFunction()
-// 

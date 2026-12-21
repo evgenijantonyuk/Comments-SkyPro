@@ -6,9 +6,11 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # Dependencies
-node_modules
 .pnp
 .pnp.js
+node_modules/
+.idea/
+
 
 # Build & Cache
 dist
